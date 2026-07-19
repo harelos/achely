@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F5F6">
+<title>Achely — Migraine & Pain Diary</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F5F6;--card:#FFFFFF;--line:#E1E6E8;--ink:#17252B;--mut:#5F7178;--dim:#9AA8AD;--acc:#2E6E6A;--hot:#C25E4C}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font-family:'Instrument Sans',system-ui,sans-serif;min-height:100vh;min-height:100dvh}
+.wrap{max-width:440px;margin:0 auto;padding:24px 20px 44px}
+.mono{font-family:'Space Mono',monospace;font-variant-numeric:tabular-nums}
+.eyebrow{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+h1{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 1px 4px -2px rgba(23,37,43,.08)}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:10px;font-family:'Instrument Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer}
+.btn:active{transform:scale(.985)}
+.btn-acc{background:var(--acc);color:#fff}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--mut);font-size:13px;padding:11px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.chip{padding:9px 13px;background:var(--bg);border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--ink);cursor:pointer}
+.chip.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+.slider-wrap{margin:10px 0 4px}
+input[type=range]{width:100%;accent-color:var(--hot)}
+.sval{font-family:'Space Mono',monospace;font-size:38px;font-weight:700;color:var(--hot);text-align:center;line-height:1}
+.bars{display:flex;align-items:flex-end;gap:4px;height:70px;margin-top:10px}
+.bar{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+.bar.empty{background:var(--line)}
+.trig{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.trig:last-child{border:none}
+.entry{padding:12px 0;border-bottom:1px solid var(--line)}
+.entry:last-child{border:none}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:10px;font-family:'Space Mono',monospace;font-size:12px;z-index:200}
+.hidden{display:none!important}
+label{display:block;font-size:12px;color:var(--mut);margin:16px 0 4px;font-weight:500}
+textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-family:'Instrument Sans',sans-serif;font-size:14px;color:var(--ink);outline:none;resize:none}
+.gopro{background:none;border:1px solid var(--acc);color:var(--acc);font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.08em;padding:5px 10px;border-radius:20px;cursor:pointer}
+.wx{background:linear-gradient(135deg,rgba(46,110,106,.08),transparent);border:1px solid var(--acc)}
+</style>
+<link rel="manifest" href="manifest.json">
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
+</head>
+<body>
+<div class="wrap">
+
+<div style="display:flex;justify-content:space-between;align-items:center">
+  <div class="eyebrow">ACHELY</div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="gopro hidden" id="goPro" onclick="Billing.openPaywall('header')">GO PRO</button>
+    <button onclick="showSummary()" style="background:none;border:none;color:var(--acc);font-size:12px;cursor:pointer;font-family:'Space Mono',monospace;letter-spacing:.08em">DOCTOR SUMMARY</button>
+  </div>
+</div>
+<h1 style="margin:8px 0 4px">Log the flare.<br><span style="color:var(--acc)">Spot the pattern.</span></h1>
+<p style="color:var(--mut);font-size:13.5px;line-height:1.55;margin-bottom:16px">10 seconds to log. Trends and triggers build themselves. Show your doctor real data, not memory.</p>
+
+<div class="card">
+  <div class="eyebrow" style="color:var(--dim)">HOW BAD RIGHT NOW</div>
+  <div class="slider-wrap"><div class="sval" id="sval">5</div>
+    <input type="range" min="1" max="10" value="5" id="intensity" oninput="document.getElementById('sval').textContent=this.value"></div>
+  <label>Where</label><div class="chips" id="locs"></div>
+  <label>Likely triggers (tap any)</label><div class="chips" id="trigs"></div>
+  <label>Note / medication taken (optional)</label>
+  <textarea id="note" rows="2" placeholder="Took ibuprofen 400mg..."></textarea>
+  <div style="height:14px"></div>
+  <button class="btn btn-acc" onclick="logEntry()">Log this flare</button>
+</div>
+
+<!-- WEATHER CORRELATION (Pro) -->
+<div class="card wx hidden" style="margin-top:12px" id="wxcard">
+  <div class="eyebrow" style="color:var(--acc);margin-bottom:4px">WEATHER CORRELATION</div>
+  <div id="wxbody" style="font-size:13.5px;line-height:1.5"></div>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <div style="display:flex;justify-content:space-between;align-items:baseline">
+    <div class="eyebrow" style="color:var(--dim)">LAST 14 DAYS · WORST PER DAY</div>
+    <span class="mono" style="font-size:11px;color:var(--mut)" id="avg14"></span>
+  </div>
+  <div class="bars" id="bars"></div>
+</div>
+
+<div class="card hidden" style="margin-top:12px" id="trigcard">
+  <div class="eyebrow" style="color:var(--dim);margin-bottom:4px">YOUR TOP TRIGGERS</div>
+  <div id="trigstats"></div>
+</div>
+
+<div class="card hidden" style="margin-top:12px" id="histcard">
+  <div class="eyebrow" style="color:var(--dim);margin-bottom:2px">RECENT ENTRIES</div>
+  <div id="history"></div>
+  <div id="histlock" class="hidden" style="margin-top:10px"><button class="btn btn-ghost" onclick="Billing.openPaywall('history')">Unlock full history →</button></div>
+</div>
+
+<!-- SUMMARY MODAL -->
+<div id="summary" class="hidden" style="position:fixed;inset:0;background:var(--bg);z-index:100;overflow-y:auto">
+  <div class="wrap">
+    <button onclick="document.getElementById('summary').classList.add('hidden')" style="background:none;border:none;color:var(--mut);font-size:13px;cursor:pointer;margin-bottom:14px">← back</button>
+    <h1 style="margin-bottom:12px">Doctor summary</h1>
+    <div class="card"><pre id="sumtext" style="white-space:pre-wrap;font-family:'Space Mono',monospace;font-size:12px;line-height:1.6;color:var(--ink)"></pre></div>
+    <div style="height:10px"></div>
+    <button class="btn btn-acc" onclick="copySummary()">Copy to clipboard</button>
+    <div style="height:8px"></div>
+    <button class="btn btn-ghost" onclick="exportPdf()">Print / PDF report (Pro)</button>
+  </div>
+</div>
+
+<p style="color:var(--dim);font-size:11px;margin-top:18px;text-align:center;line-height:1.5">Achely is a diary, not a medical device. It does not diagnose, treat, cure, or prevent any condition. For diagnosis and treatment, talk to a healthcare professional.</p>
+
+</div>
+<script>
+const store={m:{},get(k,d){try{const v=localStorage.getItem('ac_'+k);return v!==null?JSON.parse(v):d}catch(e){return k in this.m?this.m[k]:d}},set(k,v){try{localStorage.setItem('ac_'+k,JSON.stringify(v))}catch(e){this.m[k]=v}}};
+const LOCS=['Head','Neck','Back','Joints','Stomach','Chest','Other'];
+const TRIGS=['Stress','Poor sleep','Food','Weather','Screens','Hormones','Exercise','Alcohol','Unknown'];
+let entries=store.get('entries',[]),selLoc=null,selTrigs=new Set();
+function isPro(){return window.Billing?Billing.isPro():false}
+function visibleEntries(){ // free = last 30 days only
+  if(isPro())return entries;
+  const cut=Date.now()-30*86400000;return entries.filter(e=>e.t>=cut);
+}
+function initChips(){
+  document.getElementById('locs').innerHTML=LOCS.map(l=>`<div class="chip" onclick="pickLoc(this,'${l}')">${l}</div>`).join('');
+  document.getElementById('trigs').innerHTML=TRIGS.map(t=>`<div class="chip" onclick="pickTrig(this,'${t}')">${t}</div>`).join('');
+}
+function pickLoc(el,l){document.querySelectorAll('#locs .chip').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');selLoc=l}
+function pickTrig(el,t){if(selTrigs.has(t)){selTrigs.delete(t);el.classList.remove('sel')}else{selTrigs.add(t);el.classList.add('sel')}}
+function logEntry(){
+  if(!selLoc){toast('TAP WHERE IT HURTS');return}
+  const e={t:Date.now(),i:parseInt(document.getElementById('intensity').value),loc:selLoc,trigs:[...selTrigs],note:document.getElementById('note').value.trim()};
+  entries.unshift(e);store.set('entries',entries);
+  selTrigs.clear();selLoc=null;document.getElementById('note').value='';
+  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));
+  render();toast('LOGGED · '+entries.length+' ENTRIES');
+  if(isPro())capturePressure(e);   // weather correlation is a Pro feature
+}
+async function capturePressure(e){
+  try{
+    if(!navigator.geolocation)return;
+    navigator.geolocation.getCurrentPosition(async pos=>{
+      try{
+        const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pos.coords.latitude.toFixed(2)}&longitude=${pos.coords.longitude.toFixed(2)}&current=surface_pressure`);
+        const j=await r.json();const p=j&&j.current&&j.current.surface_pressure;
+        if(p){e.pressure=p;store.set('entries',entries);render()}
+      }catch{}
+    },()=>{},{timeout:7000,maximumAge:1800000});
+  }catch{}
+}
+function render(){
+  const vis=visibleEntries();
+  // weather correlation
+  const wx=document.getElementById('wxcard');
+  if(isPro()){
+    const wp=entries.filter(e=>e.pressure);
+    if(wp.length>=3){
+      const flare=wp.filter(e=>e.i>=5).map(e=>e.pressure),calm=wp.filter(e=>e.i<5).map(e=>e.pressure);
+      const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+      wx.classList.remove('hidden');
+      if(flare.length&&calm.length){
+        const diff=avg(calm)-avg(flare);
+        document.getElementById('wxbody').innerHTML=`Worse flares (5+/10): <b>${avg(flare).toFixed(0)} hPa</b> avg pressure · calmer days: <b>${avg(calm).toFixed(0)} hPa</b>.<br>${diff>=1.5?'Your bad days skew toward <b>lower pressure</b> — weather drops may be a trigger.':diff<=-1.5?'Your bad days skew toward higher pressure.':'No strong pressure pattern yet — keep logging.'}`;
+      } else document.getElementById('wxbody').innerHTML=`Captured pressure on ${wp.length} flare(s). Keep logging — the pattern needs a mix of good and bad days.`;
+    } else { wx.classList.remove('hidden'); document.getElementById('wxbody').innerHTML='Log a flare (with location permission) and Achely records the barometric pressure automatically. Your weather pattern builds itself.'; }
+  } else wx.classList.add('hidden');
+  // 14-day bars
+  const bars=document.getElementById('bars');bars.innerHTML='';let sum=0,cnt=0;
+  for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=d.toISOString().slice(0,10);
+    const de=entries.filter(e=>new Date(e.t).toISOString().slice(0,10)===key);const worst=de.length?Math.max(...de.map(e=>e.i)):0;
+    if(worst){sum+=worst;cnt++}const b=document.createElement('div');b.className='bar'+(worst?'':' empty');b.style.height=(worst?worst*10:3)+'%';if(worst>=7)b.style.background='var(--hot)';bars.appendChild(b)}
+  document.getElementById('avg14').textContent=cnt?('avg '+(sum/cnt).toFixed(1)+'/10'):'';
+  // triggers
+  const tc={};vis.forEach(e=>e.trigs.forEach(t=>tc[t]=(tc[t]||0)+1));const sorted=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const trigcard=document.getElementById('trigcard');
+  if(sorted.length){trigcard.classList.remove('hidden');document.getElementById('trigstats').innerHTML=sorted.map(([t,c])=>`<div class="trig"><span>${t}</span><span class="mono" style="color:var(--acc)">${c}×</span></div>`).join('')}else trigcard.classList.add('hidden');
+  // history
+  const hc=document.getElementById('histcard');
+  if(vis.length){hc.classList.remove('hidden');
+    document.getElementById('history').innerHTML=vis.slice(0,8).map(e=>{const d=new Date(e.t);
+      return `<div class="entry"><div style="display:flex;justify-content:space-between"><b class="mono" style="color:${e.i>=7?'var(--hot)':'var(--acc)'}">${e.i}/10 · ${e.loc}</b><span class="mono" style="font-size:11px;color:var(--dim)">${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})} ${d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</span></div>${e.trigs.length?`<div style="font-size:12px;color:var(--mut);margin-top:3px">${e.trigs.join(' · ')}${e.pressure?' · '+Math.round(e.pressure)+'hPa':''}</div>`:''}${e.note?`<div style="font-size:12px;color:var(--mut);margin-top:2px;font-style:italic">${esc(e.note)}</div>`:''}</div>`}).join('');
+    document.getElementById('histlock').classList.toggle('hidden',isPro()||entries.length<=vis.length);
+  } else hc.classList.add('hidden');
+  document.getElementById('goPro').classList.toggle('hidden',isPro());
+}
+function showSummary(){
+  const vis=visibleEntries();
+  if(!vis.length){toast('NO ENTRIES YET');return}
+  const days=Math.max(1,Math.ceil((Date.now()-vis[vis.length-1].t)/86400000));
+  const avg=(vis.reduce((a,e)=>a+e.i,0)/vis.length).toFixed(1);const worst=Math.max(...vis.map(e=>e.i));
+  const tc={};vis.forEach(e=>e.trigs.forEach(t=>tc[t]=(tc[t]||0)+1));const lc={};vis.forEach(e=>lc[e.loc]=(lc[e.loc]||0)+1);
+  const wp=vis.filter(e=>e.pressure);
+  const txt=`PAIN DIARY SUMMARY (generated by Achely)
+Period: last ${days} days · ${vis.length} episodes${isPro()?'':' (free: last 30 days — go Pro for full history)'}
+Frequency: ~${(vis.length/days*7).toFixed(1)} episodes/week
+Average intensity: ${avg}/10 · Worst: ${worst}/10
+Locations: ${Object.entries(lc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' ('+v+')').join(', ')}
+Reported triggers: ${Object.entries(tc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' ('+v+')').join(', ')||'none tagged'}${wp.length?`\nAvg barometric pressure at onset: ${(wp.reduce((a,e)=>a+e.pressure,0)/wp.length).toFixed(0)} hPa (${wp.length} logged)`:''}
+
+RECENT EPISODES:
+${vis.slice(0,12).map(e=>{const d=new Date(e.t);return d.toLocaleDateString()+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})+' — '+e.i+'/10, '+e.loc+(e.trigs.length?' ['+e.trigs.join(', ')+']':'')+(e.pressure?' '+Math.round(e.pressure)+'hPa':'')+(e.note?' — "'+e.note+'"':'')}).join('\n')}`;
+  document.getElementById('sumtext').textContent=txt;document.getElementById('summary').classList.remove('hidden');
+}
+function copySummary(){navigator.clipboard.writeText(document.getElementById('sumtext').textContent).then(()=>toast('COPIED — PASTE ANYWHERE'))}
+function exportPdf(){if(!isPro()){Billing.openPaywall('pdf');return}const w=window.open('','_blank');w.document.write('<pre style="font-family:monospace;font-size:13px;line-height:1.6;padding:24px;white-space:pre-wrap">'+esc(document.getElementById('sumtext').textContent)+'</pre>');w.document.close();setTimeout(()=>w.print(),300)}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2000)}
+document.addEventListener('achely-pro-changed',()=>render());
+initChips();render();
+</script>
+<script src="billing.js"></script>
+</body>
+</html>
