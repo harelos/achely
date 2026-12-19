@@ -3,216 +3,470 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F3F5F6">
-<title>Achely — Migraine & Pain Diary</title>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Space+Mono&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0C0B0E">
+<meta name="color-scheme" content="dark">
+<title>Achely — Migraine & Headache Diary</title>
+<!-- Achely 3.0 (19.12.2026): migraine-safe low-glare UI, 5-second logger, "Did it help?" follow-up,
+     doctor PDF report made on the phone (report.js), trigger matrix, medication response, encrypted backup.
+     No pure white, no blue light, system fonts (no font request), no network except Google Play billing. -->
 <style>
-:root{--bg:#F3F5F6;--card:#FFFFFF;--line:#E1E6E8;--ink:#17252B;--mut:#5F7178;--dim:#9AA8AD;--acc:#2E6E6A;--hot:#C25E4C}
+:root{--bg:#0C0B0E;--card:#141217;--card2:#1A171E;--line:#27232B;--ink:#D9D0C3;--mut:#A0968A;--dim:#7A7168;
+  --sage:#8FA68A;--sage-d:#232A21;--amber:#C9974F;--rust:#B5694B;--worst:#A4533F;
+  --mild:#8FA68A;--mod:#C9974F;--sev:#B5694B;--sevc:#C9974F;color-scheme:dark}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--ink);font-family:'Instrument Sans',system-ui,sans-serif;min-height:100vh;min-height:100dvh}
-.wrap{max-width:440px;margin:0 auto;padding:24px 20px 44px}
-.mono{font-family:'Space Mono',monospace;font-variant-numeric:tabular-nums}
-.eyebrow{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
-h1{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 1px 4px -2px rgba(23,37,43,.08)}
-.btn{display:block;width:100%;padding:14px;border:none;border-radius:10px;font-family:'Instrument Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer}
-.btn:active{transform:scale(.985)}
-.btn-acc{background:var(--acc);color:#fff}
-.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--mut);font-size:13px;padding:11px}
-.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
-.chip{padding:9px 13px;background:var(--bg);border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--ink);cursor:pointer}
-.chip.sel{background:var(--acc);border-color:var(--acc);color:#fff}
-.slider-wrap{margin:10px 0 4px}
-input[type=range]{width:100%;accent-color:var(--hot)}
-.sval{font-family:'Space Mono',monospace;font-size:38px;font-weight:700;color:var(--hot);text-align:center;line-height:1}
-.bars{display:flex;align-items:flex-end;gap:4px;height:70px;margin-top:10px}
-.bar{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
-.bar.empty{background:var(--line)}
-.trig{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
-.trig:last-child{border:none}
-.entry{padding:12px 0;border-bottom:1px solid var(--line)}
-.entry:last-child{border:none}
-.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:10px;font-family:'Space Mono',monospace;font-size:13px;z-index:200}
+html{background:var(--bg);color:var(--ink)}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;min-height:100dvh;font-size:15px;line-height:1.45}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.wrap{max-width:460px;margin:0 auto;padding:14px 16px calc(36px + env(safe-area-inset-bottom))}
+.num{font-variant-numeric:tabular-nums}
 .hidden{display:none!important}
-label{display:block;font-size:13px;color:var(--mut);margin:16px 0 4px;font-weight:500}
-textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-family:'Instrument Sans',sans-serif;font-size:14px;color:var(--ink);outline:none;resize:none}
-.gopro{background:none;border:1px solid var(--acc);color:var(--acc);font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.08em;padding:5px 10px;border-radius:20px;cursor:pointer}
-.wx{background:linear-gradient(135deg,rgba(46,110,106,.08),transparent);border:1px solid var(--acc)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.brand{font-size:15px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.top-r{display:flex;gap:8px}
+.pill{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.pill.acc{border-color:#3A4636;color:var(--sage);background:var(--sage-d)}
+.pill[aria-pressed=true]{color:var(--amber);border-color:#4A3B25}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+.eyebrow{font-size:13px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.lbl{font-size:14px;font-weight:600;color:var(--mut);margin:16px 0 8px}
+.lbl .opt{font-weight:500;color:var(--dim)}
+.mut{color:var(--mut)}
+.q{font-size:22px;font-weight:650;letter-spacing:-.01em}
+.row-sb{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sevword{font-size:15px;font-weight:600;color:var(--sevc)}
+.sevnum{display:flex;align-items:baseline;justify-content:center;gap:2px;margin:8px 0 0;color:var(--sevc)}
+.sevnum b{font-size:64px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.sevnum span{font-size:18px;color:var(--dim);font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;margin-top:4px;touch-action:pan-y}
+input[type=range]:focus{outline:none}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:6px;background:linear-gradient(90deg,#4E5B49,#7A6540 55%,#7C4535)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:42px;height:42px;border-radius:50%;background:var(--ink);border:5px solid var(--bg);box-shadow:0 0 0 2px var(--sevc);margin-top:-16px;cursor:grab}
+input[type=range]::-moz-range-track{height:10px;border-radius:6px;background:linear-gradient(90deg,#4E5B49,#7A6540 55%,#7C4535)}
+input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:var(--ink);border:5px solid var(--bg);box-shadow:0 0 0 2px var(--sevc)}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-top:-2px}
+.locs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.locs .chip{grid-column:span 2;padding:0 6px;white-space:nowrap}
+.locs .chip:nth-child(n+4){grid-column:span 3}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-size:15px;font-weight:550;cursor:pointer}
+.chip.sel,.chip[aria-pressed=true]{background:var(--sage-d);border-color:var(--sage);color:var(--sage)}
+.chip.add{color:var(--mut);border-style:dashed}
+.btn{display:block;width:100%;min-height:52px;border-radius:14px;border:1px solid transparent;font:inherit;font-size:16px;font-weight:650;cursor:pointer}
+.btn.primary{background:var(--sage);color:var(--bg);margin-top:16px}
+.btn.primary:disabled{background:var(--card2);color:var(--dim);border-color:var(--line)}
+.btn.sage{background:var(--sage-d);color:var(--sage);border-color:#3A4636}
+.btn.ghost{background:transparent;color:var(--mut);border-color:var(--line);min-height:48px;font-size:15px}
+.btn.small{width:auto;min-height:44px;padding:0 16px;font-size:15px}
+.row2{display:flex;gap:8px;margin-top:14px}.row2 .btn{margin:0}
+.logged{display:flex;align-items:center;gap:10px;font-size:15px}
+.logged .ok{width:30px;height:30px;border-radius:50%;background:var(--sage-d);color:var(--sage);display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.logged b{font-weight:600}
+.link{background:none;border:none;color:var(--mut);font:inherit;font-size:14px;text-decoration:underline;min-height:44px;padding:0 6px;cursor:pointer}
+.hint{font-size:13px;color:var(--dim);margin-top:12px}
+.add-row{display:flex;gap:8px;margin-top:8px}
+input[type=text],input[type=password],textarea{width:100%;min-height:44px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;color:var(--ink);outline:none}
+input::placeholder,textarea::placeholder{color:var(--dim)}
+textarea{resize:none;margin-top:10px}
+.follow{border-color:#4A3B25}
+.follow .fq{font-size:17px;font-weight:600;margin:6px 0 2px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.opts button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-size:15px;font-weight:550;cursor:pointer}
+.opts button[data-h=no]{color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.kpis div{display:flex;flex-direction:column}
+.kpis b{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}
+.kpis span{font-size:13px;color:var(--dim)}
+.strip{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;margin-top:14px}
+.strip i{display:block;height:18px;border-radius:3px;background:var(--card2)}
+.strip-k{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-top:6px}
+.tt{font-size:17px;font-weight:600;margin-top:8px}
+.tt b{color:var(--amber)}
+.bar{height:8px;border-radius:5px;background:var(--card2);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--amber);opacity:.8}
+.mx{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;font-variant-numeric:tabular-nums}
+.mx th{font-size:13px;font-weight:600;color:var(--dim);text-align:right;padding:6px 4px}
+.mx th:first-child,.mx td:first-child{text-align:left}
+.mx td{padding:8px 4px;border-top:1px solid var(--line);text-align:right}
+.mx td.c{border-radius:6px}
+.lock{position:relative;margin-top:12px}
+.lrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px;color:var(--mut)}
+.lrow .blur{flex:1;height:8px;border-radius:5px;background:linear-gradient(90deg,#3A3226,#211E24);filter:blur(1.5px)}
+.lrow .pro{font-size:13px;font-weight:650;color:var(--dim);letter-spacing:.06em}
+.medrow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.medrow:first-of-type{border-top:none}
+.medrow .mn{font-weight:600}
+.medrow .ms{font-size:14px;color:var(--mut);text-align:right}
+.tag{font-size:13px;font-weight:650;color:var(--sage);margin-left:6px}
+.rep{display:flex;gap:14px;align-items:center}
+.thumb{width:104px;flex:none;border-radius:6px;box-shadow:0 8px 22px -10px rgba(0,0,0,.8);display:block}
+.rt{font-size:14px;color:var(--mut);margin:4px 0 10px}
+.entry{padding:12px 0;border-top:1px solid var(--line)}
+.entry:first-child{border-top:none}
+.eh{display:flex;justify-content:space-between;gap:8px}
+.eh b{font-variant-numeric:tabular-nums}
+.ed{font-size:14px;color:var(--mut);margin-top:2px}
+.es{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.screen{position:fixed;inset:0;z-index:300;background:var(--bg);overflow-y:auto}
+.back{background:none;border:none;color:var(--mut);font:inherit;font-size:15px;min-height:44px;padding:0 4px;cursor:pointer}
+h2{font-size:24px;font-weight:650;margin:4px 0 2px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.seg button{min-height:44px;border-radius:10px;border:none;background:transparent;color:var(--mut);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.seg button.sel{background:var(--sage-d);color:var(--sage)}
+.pages{display:flex;gap:10px;margin-top:14px;overflow-x:auto;padding-bottom:6px}
+.pages img{height:330px;width:auto;border-radius:6px;flex:none;box-shadow:0 10px 30px -12px rgba(0,0,0,.9)}
 
-/* TBG 19.12: tap targets >= 44px */
-.gopro{min-height:44px;min-width:44px;padding:0 14px!important;display:inline-flex;align-items:center;justify-content:center}
-button[onclick^="toggleSettings"],button[onclick^="showSummary"]{min-height:44px;padding:0 6px!important}
-.chip{min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.gk-foot a{display:inline-flex;align-items:center;min-height:44px}
-input[type=range]{min-height:32px}
+.facts{font-size:14px;color:var(--mut);margin-top:10px;font-variant-numeric:tabular-nums}
+.disc{color:var(--dim);font-size:13px;margin-top:20px;text-align:center;line-height:1.5}
+.foot{display:flex;justify-content:center;gap:16px;margin-top:6px}
+.foot a{color:var(--mut);font-size:13px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:64px;padding:0 10px}
+.toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);color:var(--ink);padding:12px 18px;border-radius:12px;font-size:14px;z-index:960;max-width:90vw}
+#dimLayer{position:fixed;inset:0;background:rgba(0,0,0,.4);pointer-events:none;z-index:2000}
 </style>
 <link rel="manifest" href="manifest.json">
-<script>window.TBG_CONFIG={"app": "Achely", "pkg": "com.tigerbrandsglobal.flare", "prefix": "tbg_achely", "review": true, "accent": "#2E6E6A", "bg": "#F3F5F6", "ink": "#17252B", "ga4": "", "ackUrl": "", "askAfterWins": 3};</script>
+<script>window.TBG_CONFIG={"app": "Achely", "pkg": "com.tigerbrandsglobal.flare", "prefix": "tbg_achely", "review": true, "accent": "#8FA68A", "bg": "#141217", "ink": "#D9D0C3", "ga4": "", "ackUrl": "", "askAfterWins": 3};</script>
 <script src="tbg.js"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
 </head>
 <body>
+<div id="dimLayer" class="hidden"></div>
 <div class="wrap">
 
-<div style="display:flex;justify-content:space-between;align-items:center">
-  <div class="eyebrow">ACHELY</div>
-  <div style="display:flex;gap:8px;align-items:center">
-    <button class="gopro hidden" id="goPro" onclick="Billing.openPaywall('header')">GO PRO</button>
-    <button onclick="showSummary()" style="background:none;border:none;color:var(--acc);font-size:13px;cursor:pointer;font-family:'Space Mono',monospace;letter-spacing:.08em">DOCTOR SUMMARY</button>
+<header class="top">
+  <div class="brand">Achely</div>
+  <div class="top-r">
+    <button class="pill" id="dimBtn" aria-pressed="false">Dim</button>
+    <button class="pill acc" id="reportBtn">Doctor report</button>
   </div>
-</div>
-<h1 style="margin:8px 0 4px">Log the flare.<br><span style="color:var(--acc)">Spot the pattern.</span></h1>
-<p style="color:var(--mut);font-size:13.5px;line-height:1.55;margin-bottom:16px">10 seconds to log. Trends and triggers build themselves. Show your doctor real data, not memory.</p>
+</header>
 
-<div class="card">
-  <div class="eyebrow" style="color:var(--dim)">HOW BAD RIGHT NOW</div>
-  <div class="slider-wrap"><div class="sval" id="sval">5</div>
-    <input type="range" min="1" max="10" value="5" id="intensity" oninput="document.getElementById('sval').textContent=this.value"></div>
-  <label>Where</label><div class="chips" id="locs"></div>
-  <label>Likely triggers (tap any)</label><div class="chips" id="trigs"></div>
-  <label>Note / medication taken (optional)</label>
-  <textarea id="note" rows="2" placeholder="Took ibuprofen 400mg..."></textarea>
-  <div style="height:14px"></div>
-  <button class="btn btn-acc" onclick="logEntry()">Log this flare</button>
-</div>
-
-<!-- WEATHER CORRELATION (Pro) -->
-<div class="card wx hidden" style="margin-top:12px" id="wxcard">
-  <div class="eyebrow" style="color:var(--acc);margin-bottom:4px">WEATHER CORRELATION</div>
-  <div id="wxbody" style="font-size:13.5px;line-height:1.5"></div>
-</div>
-
-<div class="card" style="margin-top:12px">
-  <div style="display:flex;justify-content:space-between;align-items:baseline">
-    <div class="eyebrow" style="color:var(--dim)">LAST 14 DAYS · WORST PER DAY</div>
-    <span class="mono" style="font-size:13px;color:var(--mut)" id="avg14"></span>
+<!-- 5-second logger: step 1 saves the attack, step 2 (optional) adds triggers / meds to it -->
+<section class="card" id="logger">
+  <div id="step1">
+    <div class="row-sb"><h1 class="q">How bad is it?</h1><span class="sevword" id="sevWord">Moderate</span></div>
+    <div class="sevnum"><b id="sevNum">5</b><span>/10</span></div>
+    <input type="range" id="sev" min="1" max="10" step="1" value="5" aria-label="Pain severity from 1 to 10">
+    <div class="scale"><span>1 mild</span><span>10 worst</span></div>
+    <div class="lbl">Where?</div>
+    <div class="locs" id="locs"></div>
+    <button class="btn primary" id="logBtn" disabled>Log attack</button>
   </div>
-  <div class="bars" id="bars"></div>
+  <div id="step2" class="hidden">
+    <div class="row-sb"><div class="logged"><span class="ok">✓</span><b id="lgSum">Logged</b></div><button class="link" id="undoBtn">Undo</button></div>
+    <div class="lbl">Triggers <span class="opt">· optional, 1 tap each</span></div>
+    <div class="chips" id="trigs"></div>
+    <div class="lbl">Medication taken</div>
+    <div class="chips" id="meds"></div>
+    <div class="add-row hidden" id="medAdd"><input type="text" id="medName" maxlength="28" placeholder="Medication name" autocomplete="off"><button class="btn sage small" id="medAddBtn">Add</button></div>
+    <textarea id="note" class="hidden" rows="2" maxlength="300" placeholder="Note for your doctor (optional)"></textarea>
+    <p class="hint hidden" id="helpHint">In an hour, Achely asks if it helped.</p>
+    <div class="row2"><button class="btn ghost" id="noteBtn">+ Note</button><button class="btn sage" id="doneBtn">Done</button></div>
+  </div>
+</section>
+
+<!-- "Did it help?" a while after a medication -->
+<section class="card follow hidden" id="follow">
+  <div class="eyebrow">Did it help?</div>
+  <div class="fq" id="fq"></div>
+  <div class="mut" id="fsub" style="font-size:14px"></div>
+  <div class="opts" id="fopts">
+    <button data-h="30">Within 30 min</button><button data-h="60">Within 1 hour</button>
+    <button data-h="120">Within 2 hours</button><button data-h="no">Didn't help</button>
+  </div>
+  <button class="link" id="fLater">Ask me later</button>
+</section>
+
+<section class="card" id="sumCard">
+  <div class="eyebrow">Last 30 days</div>
+  <div class="kpis">
+    <div><b id="k1">0</b><span>headache days</span></div>
+    <div><b id="k2">–</b><span>avg severity</span></div>
+    <div><b id="k3">0</b><span>attacks</span></div>
+  </div>
+  <div class="strip" id="strip" aria-label="Worst severity of each of the last 30 days"></div>
+  <div class="strip-k"><span id="stripFrom"></span><span>today</span></div>
+</section>
+
+<section class="card" id="trigCard">
+  <div class="eyebrow">Your top trigger</div>
+  <div id="topTrig"></div>
+  <div id="matrix"></div>
+  <button class="btn ghost hidden" id="matrixBtn" style="margin-top:12px">See your full trigger matrix · Pro</button>
+</section>
+
+<section class="card" id="medCard">
+  <div class="eyebrow">Medication response</div>
+  <div id="medBody"></div>
+  <button class="btn ghost hidden" id="medBtn" style="margin-top:12px">See which med helps fastest · Pro</button>
+</section>
+
+<section class="card rep" id="repCard">
+  <img class="thumb" id="repThumb" alt="Page 1 of your doctor report">
+  <div style="flex:1;min-width:0">
+    <div class="eyebrow">Doctor PDF report</div>
+    <div class="rt">Headache days, a severity calendar, top triggers, medication response and your full log. 30, 60 or 90 days.</div>
+    <button class="btn sage" id="repOpen" style="min-height:48px">Open report</button>
+  </div>
+</section>
+
+<section class="card" id="listCard">
+  <div class="row-sb"><div class="eyebrow">Your attacks</div><span class="es" id="listCount"></span></div>
+  <div id="list" style="margin-top:6px"></div>
+  <button class="btn ghost hidden" id="olderBtn" style="margin-top:10px">Older attacks · Pro</button>
+  <button class="btn ghost hidden" id="moreBtn" style="margin-top:10px">Show more</button>
+</section>
+
+<section class="card" id="backupCard">
+  <div class="eyebrow">Encrypted backup</div>
+  <p class="mut" style="font-size:14px;margin-top:6px">Your diary lives only on this phone. A backup is locked with your passphrase (AES-256). Without it, nobody can open the file, not even us.</p>
+  <input type="password" id="bkPass" placeholder="Backup passphrase (8+ characters)" autocomplete="new-password" style="margin-top:12px">
+  <div class="row2">
+    <button class="btn sage" id="bkSave">Save backup</button>
+    <button class="btn ghost" id="bkRestore">Restore</button>
+  </div>
+  <input type="file" id="bkFile" accept=".json,application/json" class="hidden">
+</section>
+
+<p class="disc">Achely is a diary, not a medical device. It does not diagnose, treat, cure or prevent any condition. For diagnosis and treatment, talk to a healthcare professional.</p>
+<div class="foot"><a href="privacy.html">Privacy</a></div>
 </div>
 
-<div class="card hidden" style="margin-top:12px" id="trigcard">
-  <div class="eyebrow" style="color:var(--dim);margin-bottom:4px">YOUR TOP TRIGGERS</div>
-  <div id="trigstats"></div>
-</div>
-
-<div class="card hidden" style="margin-top:12px" id="histcard">
-  <div class="eyebrow" style="color:var(--dim);margin-bottom:2px">RECENT ENTRIES</div>
-  <div id="history"></div>
-  <div id="histlock" class="hidden" style="margin-top:10px"><button class="btn btn-ghost" onclick="Billing.openPaywall('history')">Unlock full history →</button></div>
-</div>
-
-<!-- SUMMARY MODAL -->
-<div id="summary" class="hidden" style="position:fixed;inset:0;background:var(--bg);z-index:100;overflow-y:auto">
+<!-- Doctor report screen -->
+<div id="report" class="screen hidden" role="dialog" aria-label="Doctor report">
   <div class="wrap">
-    <button onclick="document.getElementById('summary').classList.add('hidden')" style="background:none;border:none;color:var(--mut);font-size:13px;cursor:pointer;margin-bottom:14px">← back</button>
-    <h1 style="margin-bottom:12px">Doctor summary</h1>
-    <div class="card"><pre id="sumtext" style="white-space:pre-wrap;font-family:'Space Mono',monospace;font-size:13px;line-height:1.6;color:var(--ink)"></pre></div>
-    <div style="height:10px"></div>
-    <button class="btn btn-acc" onclick="copySummary()">Copy to clipboard</button>
-    <div style="height:8px"></div>
-    <button class="btn btn-ghost" onclick="exportPdf()">Print / PDF report (Pro)</button>
+    <button class="back" id="repBack">← Back</button>
+    <h2>Doctor report</h2>
+    <p class="mut" style="font-size:14px">A clean PDF for your doctor or neurologist. Made on this phone; nothing is uploaded.</p>
+    <div class="seg" id="seg"><button data-d="30">30 days</button><button data-d="60">60 days</button><button data-d="90">90 days</button></div>
+    <div class="lbl">Name on the report <span class="opt">· optional</span></div>
+    <input type="text" id="pName" maxlength="40" placeholder="Your name" autocomplete="name">
+    <div class="pages" id="pages"></div>
+    <div class="facts" id="repFacts"></div>
+    <button class="btn primary" id="pdfBtn">Create PDF</button>
+    <button class="btn ghost hidden" id="pdfSave" style="margin-top:8px">Save a copy to the phone</button>
   </div>
 </div>
 
-<p style="color:var(--dim);font-size:13px;margin-top:18px;text-align:center;line-height:1.5">Achely is a diary, not a medical device. It does not diagnose, treat, cure, or prevent any condition. For diagnosis and treatment, talk to a healthcare professional.</p>
-
-</div>
+<script src="report.js"></script>
 <script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const R=window.AchelyReport;
+const H1=3600000, DAY=86400000;
 const store={m:{},get(k,d){try{const v=localStorage.getItem('ac_'+k);return v!==null?JSON.parse(v):d}catch(e){return k in this.m?this.m[k]:d}},set(k,v){try{localStorage.setItem('ac_'+k,JSON.stringify(v))}catch(e){this.m[k]=v}}};
-const LOCS=['Head','Neck','Back','Joints','Stomach','Chest','Other'];
-const TRIGS=['Stress','Poor sleep','Food','Weather','Screens','Hormones','Exercise','Alcohol','Unknown'];
-let entries=store.get('entries',[]),selLoc=null,selTrigs=new Set();
-function isPro(){return window.Billing?Billing.isPro():false}
-function visibleEntries(){ // free = last 30 days only
-  if(isPro())return entries;
-  const cut=Date.now()-30*86400000;return entries.filter(e=>e.t>=cut);
-}
-function initChips(){
-  document.getElementById('locs').innerHTML=LOCS.map(l=>`<div class="chip" onclick="pickLoc(this,'${l}')">${l}</div>`).join('');
-  document.getElementById('trigs').innerHTML=TRIGS.map(t=>`<div class="chip" onclick="pickTrig(this,'${t}')">${t}</div>`).join('');
-}
-function pickLoc(el,l){document.querySelectorAll('#locs .chip').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');selLoc=l}
-function pickTrig(el,t){if(selTrigs.has(t)){selTrigs.delete(t);el.classList.remove('sel')}else{selTrigs.add(t);el.classList.add('sel')}}
-function logEntry(){
-  if(!selLoc){toast('TAP WHERE IT HURTS');return}
-  const e={t:Date.now(),i:parseInt(document.getElementById('intensity').value),loc:selLoc,trigs:[...selTrigs],note:document.getElementById('note').value.trim()};
-  entries.unshift(e);store.set('entries',entries);
-  selTrigs.clear();selLoc=null;document.getElementById('note').value='';
-  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));
-  render();toast('LOGGED · '+entries.length+' ENTRIES');if(window.TBG)TBG.primary('pain_logged',{intensity:e.i});
-  if(isPro())capturePressure(e);   // weather correlation is a Pro feature
-}
-async function capturePressure(e){
-  try{
-    if(!navigator.geolocation)return;
-    navigator.geolocation.getCurrentPosition(async pos=>{
-      try{
-        const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pos.coords.latitude.toFixed(2)}&longitude=${pos.coords.longitude.toFixed(2)}&current=surface_pressure`);
-        const j=await r.json();const p=j&&j.current&&j.current.surface_pressure;
-        if(p){e.pressure=p;store.set('entries',entries);render()}
-      }catch{}
-    },()=>{},{timeout:7000,maximumAge:1800000});
-  }catch{}
-}
-function render(){
-  const vis=visibleEntries();
-  // weather correlation
-  const wx=document.getElementById('wxcard');
-  if(isPro()){
-    const wp=entries.filter(e=>e.pressure);
-    if(wp.length>=3){
-      const flare=wp.filter(e=>e.i>=5).map(e=>e.pressure),calm=wp.filter(e=>e.i<5).map(e=>e.pressure);
-      const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-      wx.classList.remove('hidden');
-      if(flare.length&&calm.length){
-        const diff=avg(calm)-avg(flare);
-        document.getElementById('wxbody').innerHTML=`Worse flares (5+/10): <b>${avg(flare).toFixed(0)} hPa</b> avg pressure · calmer days: <b>${avg(calm).toFixed(0)} hPa</b>.<br>${diff>=1.5?'Your bad days skew toward <b>lower pressure</b> — weather drops may be a trigger.':diff<=-1.5?'Your bad days skew toward higher pressure.':'No strong pressure pattern yet — keep logging.'}`;
-      } else document.getElementById('wxbody').innerHTML=`Captured pressure on ${wp.length} flare(s). Keep logging — the pattern needs a mix of good and bad days.`;
-    } else { wx.classList.remove('hidden'); document.getElementById('wxbody').innerHTML='Log a flare (with location permission) and Achely records the barometric pressure automatically. Your weather pattern builds itself.'; }
-  } else wx.classList.add('hidden');
-  // 14-day bars
-  const bars=document.getElementById('bars');bars.innerHTML='';let sum=0,cnt=0;
-  for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=d.toISOString().slice(0,10);
-    const de=entries.filter(e=>new Date(e.t).toISOString().slice(0,10)===key);const worst=de.length?Math.max(...de.map(e=>e.i)):0;
-    if(worst){sum+=worst;cnt++}const b=document.createElement('div');b.className='bar'+(worst?'':' empty');b.style.height=(worst?worst*10:3)+'%';if(worst>=7)b.style.background='var(--hot)';bars.appendChild(b)}
-  document.getElementById('avg14').textContent=cnt?('avg '+(sum/cnt).toFixed(1)+'/10'):'';
-  // triggers
-  const tc={};vis.forEach(e=>e.trigs.forEach(t=>tc[t]=(tc[t]||0)+1));const sorted=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  const trigcard=document.getElementById('trigcard');
-  if(sorted.length){trigcard.classList.remove('hidden');document.getElementById('trigstats').innerHTML=sorted.map(([t,c])=>`<div class="trig"><span>${t}</span><span class="mono" style="color:var(--acc)">${c}×</span></div>`).join('')}else trigcard.classList.add('hidden');
-  // history
-  const hc=document.getElementById('histcard');
-  if(vis.length){hc.classList.remove('hidden');
-    document.getElementById('history').innerHTML=vis.slice(0,8).map(e=>{const d=new Date(e.t);
-      return `<div class="entry"><div style="display:flex;justify-content:space-between"><b class="mono" style="color:${e.i>=7?'var(--hot)':'var(--acc)'}">${e.i}/10 · ${e.loc}</b><span class="mono" style="font-size:13px;color:var(--dim)">${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})} ${d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</span></div>${e.trigs.length?`<div style="font-size:13px;color:var(--mut);margin-top:3px">${e.trigs.join(' · ')}${e.pressure?' · '+Math.round(e.pressure)+'hPa':''}</div>`:''}${e.note?`<div style="font-size:13px;color:var(--mut);margin-top:2px;font-style:italic">${esc(e.note)}</div>`:''}</div>`}).join('');
-    document.getElementById('histlock').classList.toggle('hidden',isPro()||entries.length<=vis.length);
-  } else hc.classList.add('hidden');
-  document.getElementById('goPro').classList.toggle('hidden',isPro());
-}
-function showSummary(){
-  const vis=visibleEntries();
-  if(!vis.length){toast('NO ENTRIES YET');return}
-  const days=Math.max(1,Math.ceil((Date.now()-vis[vis.length-1].t)/86400000));
-  const avg=(vis.reduce((a,e)=>a+e.i,0)/vis.length).toFixed(1);const worst=Math.max(...vis.map(e=>e.i));
-  const tc={};vis.forEach(e=>e.trigs.forEach(t=>tc[t]=(tc[t]||0)+1));const lc={};vis.forEach(e=>lc[e.loc]=(lc[e.loc]||0)+1);
-  const wp=vis.filter(e=>e.pressure);
-  const txt=`PAIN DIARY SUMMARY (generated by Achely)
-Period: last ${days} days · ${vis.length} episodes${isPro()?'':' (free: last 30 days — go Pro for full history)'}
-Frequency: ~${(vis.length/days*7).toFixed(1)} episodes/week
-Average intensity: ${avg}/10 · Worst: ${worst}/10
-Locations: ${Object.entries(lc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' ('+v+')').join(', ')}
-Reported triggers: ${Object.entries(tc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' ('+v+')').join(', ')||'none tagged'}${wp.length?`\nAvg barometric pressure at onset: ${(wp.reduce((a,e)=>a+e.pressure,0)/wp.length).toFixed(0)} hPa (${wp.length} logged)`:''}
+const LOCS=['Left','Right','Forehead','Whole Head','Neck'];
+const TRIGS=['Poor Sleep','Stress','Dehydration','Screen','Weather','Caffeine','Food','Hormonal'];
+const MEDS=['Ibuprofen','Acetaminophen','Naproxen','Aspirin','Triptan'];
+const TMAP={'Poor sleep':'Poor Sleep','Screens':'Screen','Hormones':'Hormonal'}; // 2.x names -> 3.0 chips (read only, nothing rewritten on open)
+const COPY={
+  report_pdf:{title:'Take real data to your doctor',sub:'Unlimited PDF reports for 30, 60 or 90 days, made on your phone.'},
+  trigger_matrix:{title:'See what sets off your attacks',sub:'Every trigger, in mild, moderate and severe attacks.'},
+  med_stats:{title:'Which medication helps, and how fast',sub:'Built from your own "Did it help?" answers.'},
+  backup:{title:'Never lose your diary',sub:'An encrypted backup only your passphrase can open.'},
+  history:{title:'Your whole history',sub:'Every attack you ever logged, not just the last 30 days.'}
+};
+function norm(e){const o=Object.assign({},e);o.trigs=(Array.isArray(e.trigs)?e.trigs:[]).map(t=>TMAP[t]||t);o.meds=Array.isArray(e.meds)?e.meds.slice():[];if(typeof o.note!=='string')o.note='';return o}
+let entries=(store.get('entries',[])||[]).filter(e=>e&&typeof e.t==='number'&&typeof e.i==='number').map(norm).sort((a,b)=>b.t-a.t);
+let myMeds=store.get('mymeds',[]); if(!Array.isArray(myMeds))myMeds=[];
+let selLoc=null, cur=null, listN=20, repDays=null, lastPdf=null;
+function save(){store.set('entries',entries)}
+function isPro(){return !!(window.Billing&&Billing.isPro())}
+function pro(door){if(isPro())return true;if(window.Billing)Billing.openPaywall(door,COPY[door]);return false}
+function track(n,p){try{if(window.TBG)TBG.track(n,p||{})}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(m){document.querySelectorAll('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
+window.toast=toast;
+function sevWord(i){return i<=3?'Mild':i<=6?'Moderate':i<=8?'Severe':'Worst'}
+function sevColor(i){return i<=3?'#8FA68A':i<=6?'#C9974F':i<=8?'#B5694B':'#A4533F'}
+function heat(i){return !i?'':i<=3?'#4E5B49':i<=6?'#8A6A3A':i<=8?'#94553D':'#7E3A2C'}
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function when(t){const d=new Date(t),now=new Date();const same=R.dayKey(t)===R.dayKey(now.getTime());const y=R.dayKey(t)===R.dayKey(now.getTime()-DAY);return (same?'Today':y?'Yesterday':WD[d.getDay()]+' '+R.fmtDate(t))+', '+R.fmtTime(t)}
 
-RECENT EPISODES:
-${vis.slice(0,12).map(e=>{const d=new Date(e.t);return d.toLocaleDateString()+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})+' — '+e.i+'/10, '+e.loc+(e.trigs.length?' ['+e.trigs.join(', ')+']':'')+(e.pressure?' '+Math.round(e.pressure)+'hPa':'')+(e.note?' — "'+e.note+'"':'')}).join('\n')}`;
-  document.getElementById('sumtext').textContent=txt;document.getElementById('summary').classList.remove('hidden');
+// ---------- dim ----------
+function paintDim(){const on=!!store.get('dim',false);$('dimLayer').classList.toggle('hidden',!on);$('dimBtn').setAttribute('aria-pressed',on)}
+$('dimBtn').addEventListener('click',()=>{store.set('dim',!store.get('dim',false));paintDim()});
+
+// ---------- step 1 ----------
+$('locs').innerHTML=LOCS.map(l=>`<button class="chip" data-loc="${l}" aria-pressed="false">${l}</button>`).join('');
+$('locs').addEventListener('click',ev=>{const b=ev.target.closest('[data-loc]');if(!b)return;selLoc=b.dataset.loc;
+  document.querySelectorAll('#locs .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));$('logBtn').disabled=false});
+function paintSev(){const i=+$('sev').value;$('sevNum').textContent=i;$('sevWord').textContent=sevWord(i);document.documentElement.style.setProperty('--sevc',sevColor(i))}
+$('sev').addEventListener('input',paintSev);
+$('logBtn').addEventListener('click',()=>{
+  if(!selLoc){toast('Tap where it hurts');return}
+  let t=Date.now();while(entries.some(e=>e.t===t))t++;
+  const e={t,i:+$('sev').value,loc:selLoc,trigs:[],meds:[],note:''};
+  entries.unshift(e);save();cur=t;
+  track('primary_action_completed',{action:'pain_logged'}); // no severity or any health detail in events
+  openStep2(e);render();
+});
+// ---------- step 2 (each tap saves) ----------
+function curE(){return entries.find(x=>x.t===cur)}
+function openStep2(e){$('step1').classList.add('hidden');$('step2').classList.remove('hidden');
+  $('lgSum').textContent=`${e.i}/10 · ${e.loc} · ${R.fmtTime(e.t)}`;$('note').value='';$('note').classList.add('hidden');$('medAdd').classList.add('hidden');$('helpHint').classList.add('hidden');chips()}
+function chips(){const e=curE();if(!e)return;
+  $('trigs').innerHTML=TRIGS.map(t=>`<button class="chip" data-trig="${esc(t)}" aria-pressed="${e.trigs.includes(t)}">${esc(t)}</button>`).join('');
+  const list=MEDS.concat(myMeds.filter(m=>!MEDS.includes(m)));
+  $('meds').innerHTML=list.map(m=>`<button class="chip" data-med="${esc(m)}" aria-pressed="${e.meds.includes(m)}">${esc(m)}</button>`).join('')+'<button class="chip add" data-addmed="1">+ Other</button>';
+  $('helpHint').classList.toggle('hidden',!e.meds.length)}
+function toggle(arr,v){const i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else arr.push(v)}
+$('trigs').addEventListener('click',ev=>{const b=ev.target.closest('[data-trig]');const e=curE();if(!b||!e)return;toggle(e.trigs,b.dataset.trig);save();chips();render()});
+$('meds').addEventListener('click',ev=>{const e=curE();if(!e)return;
+  if(ev.target.closest('[data-addmed]')){$('medAdd').classList.remove('hidden');$('medName').focus();return}
+  const b=ev.target.closest('[data-med]');if(!b)return;toggle(e.meds,b.dataset.med);save();chips();render()});
+function addMed(){const v=$('medName').value.trim().replace(/\s+/g,' ');const e=curE();if(!v||!e)return;
+  const known=MEDS.concat(myMeds).find(m=>m.toLowerCase()===v.toLowerCase());const name=known||v;
+  if(!known){myMeds.push(name);if(myMeds.length>8)myMeds=myMeds.slice(-8);store.set('mymeds',myMeds)}
+  if(!e.meds.includes(name))e.meds.push(name);save();$('medName').value='';$('medAdd').classList.add('hidden');chips();render()}
+$('medAddBtn').addEventListener('click',addMed);
+$('medName').addEventListener('keydown',ev=>{if(ev.key==='Enter')addMed()});
+$('noteBtn').addEventListener('click',()=>{$('note').classList.remove('hidden');$('note').focus()});
+$('note').addEventListener('input',()=>{const e=curE();if(!e)return;e.note=$('note').value.trim();save()});
+function closeStep2(){cur=null;selLoc=null;$('step2').classList.add('hidden');$('step1').classList.remove('hidden');$('sev').value=5;paintSev();
+  document.querySelectorAll('#locs .chip').forEach(x=>x.setAttribute('aria-pressed','false'));$('logBtn').disabled=true;render()}
+$('doneBtn').addEventListener('click',()=>{const e=curE();closeStep2();if(e)toast('Saved · '+e.i+'/10 · '+e.loc)});
+$('undoBtn').addEventListener('click',()=>{entries=entries.filter(x=>x.t!==cur);save();closeStep2();toast('Removed')});
+
+// ---------- "Did it help?" ----------
+function pending(now){return entries.filter(e=>e.meds.length&&!(e.help&&e.help.v)&&now-e.t>=H1&&now-e.t<=72*H1&&!(e.snz&&now<e.snz))[0]}
+function paintFollow(){const now=Date.now(),e=pending(now);$('follow').classList.toggle('hidden',!e);if(!e)return;
+  $('follow').dataset.t=e.t;$('fq').textContent=`Did ${e.meds.join(' + ')} help?`;$('fsub').textContent=`${when(e.t)} attack · ${e.i}/10 · ${e.loc}`}
+$('fopts').addEventListener('click',ev=>{const b=ev.target.closest('[data-h]');if(!b)return;const e=entries.find(x=>x.t===+$('follow').dataset.t);if(!e)return;
+  e.help={v:b.dataset.h,at:Date.now()};delete e.snz;save();track('relief_answered',{answer:b.dataset.h==='no'?'no':'yes'});
+  toast(b.dataset.h==='no'?'Noted. It will show in your report.':'Noted · '+R.HELP_LABEL[b.dataset.h].toLowerCase());render();
+  if(b.dataset.h!=='no'&&window.TBG)TBG.win()}); // a calm moment: never ask for a review in the middle of an attack
+$('fLater').addEventListener('click',()=>{const e=entries.find(x=>x.t===+$('follow').dataset.t);if(e){e.snz=Date.now()+3*H1;save()}render()});
+
+// ---------- cards ----------
+function sample(now){ // shown only in the preview when the diary has fewer than 3 attacks
+  const out=[],T=['Poor Sleep','Stress','Screen','Dehydration','Weather','Hormonal'],L=['Left','Right','Forehead','Whole Head'];
+  for(let d=88;d>=0;d-=4){const k=(d*7)%11;if(k===3)continue;const i=3+(k%7);const t=now-d*DAY-((k%5)+2)*H1;
+    const tr=[T[k%6]];if(k%3===0)tr.push('Poor Sleep');if(k%4===1)tr.push('Stress');
+    const meds=i>=5?[k%2?'Ibuprofen':'Triptan']:[];out.push({t,i,loc:L[k%4],trigs:[...new Set(tr)],meds,help:meds.length?{v:meds[0]==='Triptan'?'60':(k%3?'120':'no')}:null,note:''})}
+  return out}
+function reportData(days){const now=Date.now();const S=R.stats(entries,days,now);if(S.n>=3)return{S,sample:false};return{S:R.stats(sample(now),days,now),sample:true}}
+function thumbUrl(days){const d=reportData(days);const pages=R.layout(d.S,{name:d.sample?'Sample':store.get('name','')});return{url:R.svgDataUrl(pages[0],{paper:'#C9C1B4'}),pages:pages.length,S:d.S,sample:d.sample}}
+function defaultDays(){const old=entries.length?entries[entries.length-1].t:Date.now();const age=(Date.now()-old)/DAY;return age<=30?30:age<=60?60:90}
+window.TBG_PAYWALL_PREVIEW=function(){const th=thumbUrl(90);
+  return `<div class="pw-pv"><img src="${th.url}" alt="Page 1 of the doctor report"><div class="pw-pvt"><b>${th.sample?'Sample doctor report':'Your doctor report'}</b><span>Page 1 of ${th.pages} · 90 days · ${th.S.n} attacks</span><span>A real PDF, made on your phone</span></div></div>`};
+
+function render(){
+  const now=Date.now(), P=isPro();
+  // last 30 days
+  const S30=R.stats(entries,30,now);
+  $('k1').textContent=S30.hdays;$('k2').textContent=S30.avg==null?'–':S30.avg;$('k3').textContent=S30.n;
+  let strip='';for(let d=29;d>=0;d--){const t=now-d*DAY,w=S30.worst[R.dayKey(t)]||0;strip+=`<i title="${R.fmtDate(t)}${w?': '+w+'/10':''}"${w?` style="background:${heat(w)}"`:''}></i>`}
+  $('strip').innerHTML=strip;$('stripFrom').textContent=R.fmtDate(now-29*DAY);
+  // triggers (90 days)
+  const S=R.stats(entries,90,now), top=S.triggers[0];
+  $('topTrig').innerHTML=top?`<div class="tt"><b>${esc(top.name)}</b> in ${top.pct}% of your attacks</div><div class="bar"><i style="width:${top.pct}%"></i></div><div class="hint" style="margin-top:6px">${top.n} of ${S.n} attacks in the last 90 days</div>`
+    :`<p class="mut" style="font-size:14px;margin-top:8px">After an attack, tap what was going on (sleep, stress, screen…). Your top trigger shows here.</p>`;
+  if(P&&S.triggers.length){
+    const cell=v=>v==null?'<td>–</td>':`<td class="c" style="background:rgba(201,151,79,${(0.08+v/100*0.5).toFixed(2)})">${v}%</td>`;
+    $('matrix').innerHTML=`<table class="mx"><tr><th>Trigger</th><th>All</th><th>1–3</th><th>4–6</th><th>7–10</th></tr>${S.triggers.slice(0,8).map(t=>`<tr><td>${esc(t.name)}</td>${cell(t.pct)}${cell(t.band[0])}${cell(t.band[1])}${cell(t.band[2])}</tr>`).join('')}</table><div class="hint">Share of attacks with each trigger, by severity. ${S.bandN[0]} mild · ${S.bandN[1]} moderate · ${S.bandN[2]} severe.</div>`;
+    $('matrixBtn').classList.add('hidden');
+  }else{
+    $('matrix').innerHTML=S.triggers.length>1?`<div class="lock">${S.triggers.slice(1,4).map(t=>`<div class="lrow"><span>${esc(t.name)}</span><span class="blur"></span><span class="pro">PRO</span></div>`).join('')}</div>`:'';
+    $('matrixBtn').classList.toggle('hidden',P||S.triggers.length<2);
+  }
+  // medication response (90 days)
+  const answered=S.meds.reduce((a,m)=>a+m.answered,0);
+  if(!S.meds.length){$('medBody').innerHTML=`<p class="mut" style="font-size:14px;margin-top:8px">Tap the medication you took after an attack. An hour later, one tap answers "Did it help?" and this card shows which works fastest.</p>`;$('medBtn').classList.add('hidden')}
+  else if(P){const fast=S.meds.filter(m=>m.median!=null).length>1;
+    $('medBody').innerHTML=S.meds.slice(0,6).map((m,i)=>`<div class="medrow"><div class="mn">${esc(m.name)}${fast&&i===0?'<span class="tag">Fastest</span>':''}</div><div class="ms">${m.answered?`helped ${m.helped} of ${m.answered}`:`taken ${m.taken}×, no answer yet`}${m.median!=null?'<br>'+R.HELP_LABEL[String(m.median)].toLowerCase():''}</div></div>`).join('');
+    $('medBtn').classList.add('hidden')}
+  else{$('medBody').innerHTML=`<p class="mut" style="font-size:14px;margin-top:8px">${S.meds.length} medication${S.meds.length>1?'s':''} logged, ${answered} "Did it help?" answer${answered===1?'':'s'}.</p><div class="lock">${S.meds.slice(0,3).map(m=>`<div class="lrow"><span>${esc(m.name)}</span><span class="blur"></span><span class="pro">PRO</span></div>`).join('')}</div>`;$('medBtn').classList.remove('hidden')}
+  // report thumbnail
+  const th=thumbUrl(90);$('repThumb').src=th.url;
+  // list: free = last 30 days
+  const cut=now-30*DAY, vis=P?entries:entries.filter(e=>e.t>=cut);
+  $('listCount').textContent=vis.length?vis.length+(P?' total':' in 30 days'):'';
+  $('list').innerHTML=vis.length?vis.slice(0,listN).map(e=>`<div class="entry"><div class="eh"><b style="color:${sevColor(e.i)}">${e.i}/10 · ${esc(e.loc)}</b><span class="es">${when(e.t)}</span></div>${e.trigs.length||e.meds.length?`<div class="ed">${esc(e.trigs.concat(e.meds).join(' · '))}${e.help&&e.help.v?' · '+(e.help.v==='no'?"didn't help":'helped '+R.HELP_LABEL[e.help.v].toLowerCase()):''}</div>`:''}${e.note?`<div class="ed" style="font-style:italic">${esc(e.note)}</div>`:''}</div>`).join('')
+    :'<p class="mut" style="font-size:14px;margin-top:8px">Nothing logged yet. When an attack starts: slide, tap where, log. Five seconds.</p>';
+  $('olderBtn').classList.toggle('hidden',P||!entries.some(e=>e.t<cut));
+  $('moreBtn').classList.toggle('hidden',vis.length<=listN);
+  paintFollow();
+  if(!$('report').classList.contains('hidden'))paintReport();
 }
-function copySummary(){navigator.clipboard.writeText(document.getElementById('sumtext').textContent).then(()=>toast('COPIED — PASTE ANYWHERE'))}
-function exportPdf(){if(!isPro()){Billing.openPaywall('pdf');return}const w=window.open('','_blank');w.document.write('<pre style="font-family:monospace;font-size:13px;line-height:1.6;padding:24px;white-space:pre-wrap">'+esc(document.getElementById('sumtext').textContent)+'</pre>');w.document.close();setTimeout(()=>w.print(),300)}
-function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
-function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2000)}
+$('matrixBtn').addEventListener('click',()=>pro('trigger_matrix'));
+$('medBtn').addEventListener('click',()=>pro('med_stats'));
+$('olderBtn').addEventListener('click',()=>pro('history'));
+$('moreBtn').addEventListener('click',()=>{listN+=20;render()});
+
+// ---------- report screen ----------
+function openReport(){repDays=repDays||defaultDays();$('pName').value=store.get('name','');$('report').classList.remove('hidden');$('pdfSave').classList.add('hidden');paintReport();track('report_opened',{})}
+function paintReport(){
+  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('sel',+b.dataset.d===repDays));
+  const now=Date.now(),S=R.stats(entries,repDays,now),pages=R.layout(S,{name:$('pName').value.trim()}),P=isPro();
+  const shown=P?pages:pages.slice(0,1);
+  $('pages').innerHTML=shown.map((p,i)=>`<img src="${R.svgDataUrl(p,{paper:'#C9C1B4'})}" alt="Report page ${i+1}">`).join('');
+  $('repFacts').textContent=`${S.n} attacks · ${S.hdays} headache days · ${pages.length} page${pages.length>1?'s':''}`+(P||pages.length<2?'':` · pages 2${pages.length>2?'–'+pages.length:''} (your full attack log) are in the PDF`);
+  $('pdfBtn').textContent=P?'Create PDF':'Create PDF · Pro';
+  $('pdfBtn').disabled=false;
+}
+$('reportBtn').addEventListener('click',openReport);
+$('repOpen').addEventListener('click',openReport);
+$('repBack').addEventListener('click',()=>{$('report').classList.add('hidden')});
+$('seg').addEventListener('click',ev=>{const b=ev.target.closest('[data-d]');if(!b)return;repDays=+b.dataset.d;paintReport()});
+$('pName').addEventListener('input',()=>{store.set('name',$('pName').value.trim());clearTimeout(window.__pn);window.__pn=setTimeout(paintReport,250)});
+function download(file){const u=URL.createObjectURL(file);const a=document.createElement('a');a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+async function shareOrSave(file,title){
+  try{if(navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title});return 'shared'}}
+  catch(err){if(err&&err.name==='AbortError')return 'cancelled'}
+  download(file);return 'saved'}
+$('pdfBtn').addEventListener('click',async()=>{
+  if(!pro('report_pdf'))return;
+  const now=Date.now(),S=R.stats(entries,repDays,now),pages=R.layout(S,{name:$('pName').value.trim()});
+  const bytes=R.pdf(pages,{now,title:'Headache Diary - Doctor Summary'});
+  lastPdf=new File([bytes],`achely-report-${R.dayKey(now)}-${repDays}d.pdf`,{type:'application/pdf'});
+  track('report_created',{days:repDays,pages:pages.length});
+  $('pdfSave').classList.remove('hidden');
+  const how=await shareOrSave(lastPdf,'Headache diary report');
+  toast(how==='saved'?'PDF saved to Downloads':how==='shared'?'PDF ready':'PDF ready · tap "Save a copy"');
+  if(how!=='cancelled'&&window.TBG)TBG.win();
+});
+$('pdfSave').addEventListener('click',()=>{if(lastPdf){download(lastPdf);toast('PDF saved to Downloads')}});
+
+// ---------- encrypted backup (AES-256-GCM, key from the passphrase with PBKDF2-SHA-256, 600,000 rounds) ----------
+const ITER=600000;
+function b64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
+function unb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function keyFrom(pass,salt,iter){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+$('bkSave').addEventListener('click',async()=>{
+  if(!pro('backup'))return;
+  const pass=$('bkPass').value;if(pass.length<8){toast('Passphrase: at least 8 characters');$('bkPass').focus();return}
+  if(!(window.crypto&&crypto.subtle)){toast('Backup needs the installed app');return}
+  toast('Locking your backup…');
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const key=await keyFrom(pass,salt,ITER);
+  const plain=new TextEncoder().encode(JSON.stringify({entries,mymeds:myMeds,name:store.get('name','')}));
+  const data=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain));
+  const out={format:'achely-backup',v:1,created:new Date().toISOString(),count:entries.length,
+    kdf:{name:'PBKDF2',hash:'SHA-256',iterations:ITER,salt:b64(salt)},cipher:{name:'AES-GCM',bits:256,iv:b64(iv)},data:b64(data)};
+  const file=new File([JSON.stringify(out)],`achely-backup-${R.dayKey(Date.now())}.json`,{type:'application/json'});
+  window.__achelyLastBackup=file;
+  track('backup_created',{});
+  const how=await shareOrSave(file,'Achely backup');
+  toast(how==='saved'?'Backup saved to Downloads':how==='shared'?'Backup ready':'Backup not saved');
+});
+$('bkRestore').addEventListener('click',()=>{if(!$('bkPass').value){toast('Type the backup passphrase first');$('bkPass').focus();return}$('bkFile').click()});
+$('bkFile').addEventListener('change',async ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;
+  let j;try{j=JSON.parse(await f.text());if(j.format!=='achely-backup')throw 0}catch(e){toast('This is not an Achely backup');return}
+  try{const key=await keyFrom($('bkPass').value,unb64(j.kdf.salt),j.kdf.iterations);
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(j.cipher.iv)},key,unb64(j.data));
+    const d=JSON.parse(new TextDecoder().decode(plain));const have=new Set(entries.map(e=>e.t));let added=0;
+    (d.entries||[]).forEach(e=>{if(e&&typeof e.t==='number'&&typeof e.i==='number'&&!have.has(e.t)){entries.push(norm(e));added++}});
+    entries.sort((a,b)=>b.t-a.t);save();
+    (d.mymeds||[]).forEach(m=>{if(typeof m==='string'&&!myMeds.includes(m))myMeds.push(m)});myMeds=myMeds.slice(-8);store.set('mymeds',myMeds);
+    track('backup_restored',{});toast(`Restored ${added} attack${added===1?'':'s'}`);render();
+  }catch(e){toast('Wrong passphrase, nothing changed')}});
+
 document.addEventListener('achely-pro-changed',()=>render());
-initChips();render();
+paintSev();paintDim();render();
+setInterval(paintFollow,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+})();
 </script>
 <script src="billing.js"></script>
 </body>

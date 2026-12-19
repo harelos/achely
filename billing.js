@@ -1,6 +1,9 @@
-// Achely — Play Billing (Digital Goods API) + paywall. Generated. Loaded after the app.
+// Achely — Play Billing (Digital Goods API) + paywall. Loaded after the app.
+// 3.0 (19.12.2026): Google Play sells one product, pro_yearly ($19.99/yr, 7-day trial "yearly-trial", checked 19.12);
+// the label is a fallback, the installed app shows the price Play returns. Old one-time items still grant Pro.
+// The paywall shows a preview of page 1 of the doctor PDF (window.TBG_PAYWALL_PREVIEW, from index.html).
 (function(){'use strict';
-const CFG={"key": "ac_ent", "event": "achely-pro-changed", "app": "Achely", "accent": "#2E6E6A", "bg": "#FFFFFF", "p1": "#F3F5F6", "line": "#E1E6E8", "ink": "#17252B", "mut": "#5F7178", "title": "See what your body cannot tell you", "sub": "Automatic weather correlation, unlimited history, doctor-ready reports.", "benefits": ["<b>Auto weather / barometric correlation</b> — see how pressure drops line up with your flares", "Unlimited history + medication logging", "Print / PDF doctor report"], "plans": [{"key": "pro_yearly", "name": "Pro Annual", "price": "$19.99", "per": "/yr", "tag": "Weather data + everything", "hero": true}, {"key": "pro_lifetime", "name": "Lifetime", "price": "$29.99", "per": " once", "tag": "Pay once, keep forever", "hero": false, "optional": true}, {"key": "doctor_pack", "name": "Doctor Report Pack", "price": "$4.99", "per": " once", "tag": "Just the unlimited PDF report", "hero": false, "optional": true}], "grants": {"pro_yearly": "pro", "pro_lifetime": "pro", "doctor_pack": "pro"}};
+const CFG={"key": "ac_ent", "event": "achely-pro-changed", "app": "Achely", "accent": "#8FA68A", "bg": "#141217", "p1": "#1A171E", "line": "#2B2630", "ink": "#D9D0C3", "mut": "#A0968A", "title": "Achely Pro", "sub": "Free forever: unlimited 5-second logging, your 30-day list and your top trigger.", "benefits": ["<b>Doctor PDF reports</b>: 30, 60 or 90 days, as many as you need", "<b>Full trigger matrix</b>: every trigger in mild, moderate and severe attacks", "<b>Medication response</b>: which med helped, and how fast", "<b>Encrypted backup</b> of your diary + your full history"], "plans": [{"key": "pro_yearly", "name": "Pro Yearly", "price": "$19.99", "per": "/yr", "tag": "Cancel anytime in Google Play", "hero": true}], "grants": {"pro_yearly": "pro", "pro_lifetime": "pro", "doctor_pack": "pro"}};
 // --- shared body v2 (19.12.2026) ---
 // v2 fixes: shows only plans Google Play actually sells (getDetails), so a missing
 // lifetime/add-on is never preselected ("Could not start checkout"); Pro follows the
@@ -30,6 +33,7 @@ track('paywall_viewed',{trigger:String(trigger||'unknown')});
 let ov=document.getElementById('pwOv');if(!ov){ov=document.createElement('div');ov.id='pwOv';ov.className='pw-ov';document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)closePaywall()})}
 ov.innerHTML='<div class="pw-sheet" role="dialog" aria-modal="true"><button class="pw-x" aria-label="Close" onclick="Billing.closePaywall()">×</button>'+
 '<div class="pw-t">'+T+'</div><div class="pw-sub">'+SUB+'</div>'+
+(typeof window.TBG_PAYWALL_PREVIEW==='function'?(function(){try{return window.TBG_PAYWALL_PREVIEW(trigger)||''}catch(e){return ''}})():'')+
 '<ul class="pw-b">'+CFG.benefits.map(b=>'<li>'+b+'</li>').join('')+'</ul>'+
 '<div class="pw-trust">No account. No ads. Everything stays on your phone.</div>'+
 '<div class="pw-plans" id="pwPlans"></div>'+
@@ -52,7 +56,7 @@ const css='.pw-ov{position:fixed;inset:0;z-index:400;background:rgba(5,4,3,.74);
 '.pw-sub{font-size:14px;color:'+CFG.mut+';line-height:1.5;margin-top:6px}'+
 '.pw-b{list-style:none;margin:16px 0 10px;padding:0;display:flex;flex-direction:column;gap:9px}'+
 '.pw-b li{position:relative;padding-left:24px;font-size:14px;line-height:1.45}'+
-'.pw-b li::before{content:"";position:absolute;left:2px;top:5px;width:12px;height:7px;border-left:2.5px solid #4FB477;border-bottom:2.5px solid #4FB477;transform:rotate(-45deg)}'+
+'.pw-b li::before{content:"";position:absolute;left:2px;top:5px;width:12px;height:7px;border-left:2.5px solid '+CFG.accent+';border-bottom:2.5px solid '+CFG.accent+';transform:rotate(-45deg)}'+
 '.pw-b b{color:'+CFG.accent+'}'+
 '.pw-trust{font-size:13px;color:'+CFG.mut+';border-top:1px solid '+CFG.line+';border-bottom:1px solid '+CFG.line+';padding:10px 0;margin-bottom:14px;text-align:center}'+
 '.pw-plans{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}'+
@@ -64,6 +68,9 @@ const css='.pw-ov{position:fixed;inset:0;z-index:400;background:rgba(5,4,3,.74);
 '.pw-cta{width:100%;min-height:52px;padding:16px;border:none;border-radius:13px;background:'+CFG.accent+';color:'+CFG.bg+';font-family:inherit;font-weight:800;font-size:16px;cursor:pointer}'+
 '.pw-cta:disabled{opacity:.5}'+
 '.pw-risk{font-size:13px;color:'+CFG.mut+';text-align:center;margin-top:9px}'+
+'.pw-pv{display:flex;gap:14px;align-items:center;margin:14px 0 2px;padding:12px;border:1px solid '+CFG.line+';border-radius:14px;background:'+CFG.p1+'}'+
+'.pw-pv img{width:96px;height:auto;flex:none;border-radius:4px;box-shadow:0 8px 20px -10px rgba(0,0,0,.9)}'+
+'.pw-pvt{display:flex;flex-direction:column;gap:3px;font-size:13px;color:'+CFG.mut+';line-height:1.4}.pw-pvt b{font-size:15px;color:'+CFG.ink+'}'+
 '.pw-restore{display:block;min-height:44px;min-width:160px;margin:6px auto 0;background:none;border:none;color:'+CFG.mut+';font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer;font-family:inherit}';
 function toast(m){try{if(typeof window.toast==='function'){window.toast(String(m).toUpperCase());return}}catch{}const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:500;background:'+CFG.p1+';border:1px solid '+CFG.accent+';color:'+CFG.accent+';font-size:14px;padding:10px 16px;border-radius:999px;font-family:inherit';document.body.appendChild(t);setTimeout(()=>t.remove(),1900)}
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);

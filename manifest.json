@@ -1,9 +1,9 @@
 {
-  "name": "Achely — Migraine & Pain Diary",
+  "name": "Achely — Migraine & Headache Diary",
   "short_name": "Achely",
-  "description": "Log a migraine in 10 seconds. Auto weather correlation, triggers, and a doctor-ready summary. On-device, no account, no ads.",
+  "description": "Log a migraine in 5 seconds in a low-glare dark mode. PDF reports for your doctor. 100% private on your phone.",
   "start_url": "./","scope": "./","display": "standalone","orientation": "portrait",
-  "background_color": "#F3F5F6","theme_color": "#F3F5F6","categories": ["health","medical"],
+  "background_color": "#0C0B0E","theme_color": "#0C0B0E","categories": ["health","medical"],
   "icons": [
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
