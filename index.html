@@ -12,7 +12,7 @@
 body{background:var(--bg);color:var(--ink);font-family:'Instrument Sans',system-ui,sans-serif;min-height:100vh;min-height:100dvh}
 .wrap{max-width:440px;margin:0 auto;padding:24px 20px 44px}
 .mono{font-family:'Space Mono',monospace;font-variant-numeric:tabular-nums}
-.eyebrow{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.eyebrow{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
 h1{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 1px 4px -2px rgba(23,37,43,.08)}
 .btn{display:block;width:100%;padding:14px;border:none;border-radius:10px;font-family:'Instrument Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer}
@@ -32,14 +32,23 @@ input[type=range]{width:100%;accent-color:var(--hot)}
 .trig:last-child{border:none}
 .entry{padding:12px 0;border-bottom:1px solid var(--line)}
 .entry:last-child{border:none}
-.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:10px;font-family:'Space Mono',monospace;font-size:12px;z-index:200}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:10px;font-family:'Space Mono',monospace;font-size:13px;z-index:200}
 .hidden{display:none!important}
-label{display:block;font-size:12px;color:var(--mut);margin:16px 0 4px;font-weight:500}
+label{display:block;font-size:13px;color:var(--mut);margin:16px 0 4px;font-weight:500}
 textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-family:'Instrument Sans',sans-serif;font-size:14px;color:var(--ink);outline:none;resize:none}
-.gopro{background:none;border:1px solid var(--acc);color:var(--acc);font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.08em;padding:5px 10px;border-radius:20px;cursor:pointer}
+.gopro{background:none;border:1px solid var(--acc);color:var(--acc);font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.08em;padding:5px 10px;border-radius:20px;cursor:pointer}
 .wx{background:linear-gradient(135deg,rgba(46,110,106,.08),transparent);border:1px solid var(--acc)}
+
+/* TBG 19.12: tap targets >= 44px */
+.gopro{min-height:44px;min-width:44px;padding:0 14px!important;display:inline-flex;align-items:center;justify-content:center}
+button[onclick^="toggleSettings"],button[onclick^="showSummary"]{min-height:44px;padding:0 6px!important}
+.chip{min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gk-foot a{display:inline-flex;align-items:center;min-height:44px}
+input[type=range]{min-height:32px}
 </style>
 <link rel="manifest" href="manifest.json">
+<script>window.TBG_CONFIG={"app": "Achely", "pkg": "com.tigerbrandsglobal.flare", "prefix": "tbg_achely", "review": true, "accent": "#2E6E6A", "bg": "#F3F5F6", "ink": "#17252B", "ga4": "", "ackUrl": "", "askAfterWins": 3};</script>
+<script src="tbg.js"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
 </head>
 <body>
@@ -49,7 +58,7 @@ textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-rad
   <div class="eyebrow">ACHELY</div>
   <div style="display:flex;gap:8px;align-items:center">
     <button class="gopro hidden" id="goPro" onclick="Billing.openPaywall('header')">GO PRO</button>
-    <button onclick="showSummary()" style="background:none;border:none;color:var(--acc);font-size:12px;cursor:pointer;font-family:'Space Mono',monospace;letter-spacing:.08em">DOCTOR SUMMARY</button>
+    <button onclick="showSummary()" style="background:none;border:none;color:var(--acc);font-size:13px;cursor:pointer;font-family:'Space Mono',monospace;letter-spacing:.08em">DOCTOR SUMMARY</button>
   </div>
 </div>
 <h1 style="margin:8px 0 4px">Log the flare.<br><span style="color:var(--acc)">Spot the pattern.</span></h1>
@@ -76,7 +85,7 @@ textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-rad
 <div class="card" style="margin-top:12px">
   <div style="display:flex;justify-content:space-between;align-items:baseline">
     <div class="eyebrow" style="color:var(--dim)">LAST 14 DAYS · WORST PER DAY</div>
-    <span class="mono" style="font-size:11px;color:var(--mut)" id="avg14"></span>
+    <span class="mono" style="font-size:13px;color:var(--mut)" id="avg14"></span>
   </div>
   <div class="bars" id="bars"></div>
 </div>
@@ -97,7 +106,7 @@ textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-rad
   <div class="wrap">
     <button onclick="document.getElementById('summary').classList.add('hidden')" style="background:none;border:none;color:var(--mut);font-size:13px;cursor:pointer;margin-bottom:14px">← back</button>
     <h1 style="margin-bottom:12px">Doctor summary</h1>
-    <div class="card"><pre id="sumtext" style="white-space:pre-wrap;font-family:'Space Mono',monospace;font-size:12px;line-height:1.6;color:var(--ink)"></pre></div>
+    <div class="card"><pre id="sumtext" style="white-space:pre-wrap;font-family:'Space Mono',monospace;font-size:13px;line-height:1.6;color:var(--ink)"></pre></div>
     <div style="height:10px"></div>
     <button class="btn btn-acc" onclick="copySummary()">Copy to clipboard</button>
     <div style="height:8px"></div>
@@ -105,7 +114,7 @@ textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-rad
   </div>
 </div>
 
-<p style="color:var(--dim);font-size:11px;margin-top:18px;text-align:center;line-height:1.5">Achely is a diary, not a medical device. It does not diagnose, treat, cure, or prevent any condition. For diagnosis and treatment, talk to a healthcare professional.</p>
+<p style="color:var(--dim);font-size:13px;margin-top:18px;text-align:center;line-height:1.5">Achely is a diary, not a medical device. It does not diagnose, treat, cure, or prevent any condition. For diagnosis and treatment, talk to a healthcare professional.</p>
 
 </div>
 <script>
@@ -130,7 +139,7 @@ function logEntry(){
   entries.unshift(e);store.set('entries',entries);
   selTrigs.clear();selLoc=null;document.getElementById('note').value='';
   document.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));
-  render();toast('LOGGED · '+entries.length+' ENTRIES');
+  render();toast('LOGGED · '+entries.length+' ENTRIES');if(window.TBG)TBG.primary('pain_logged',{intensity:e.i});
   if(isPro())capturePressure(e);   // weather correlation is a Pro feature
 }
 async function capturePressure(e){
@@ -175,7 +184,7 @@ function render(){
   const hc=document.getElementById('histcard');
   if(vis.length){hc.classList.remove('hidden');
     document.getElementById('history').innerHTML=vis.slice(0,8).map(e=>{const d=new Date(e.t);
-      return `<div class="entry"><div style="display:flex;justify-content:space-between"><b class="mono" style="color:${e.i>=7?'var(--hot)':'var(--acc)'}">${e.i}/10 · ${e.loc}</b><span class="mono" style="font-size:11px;color:var(--dim)">${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})} ${d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</span></div>${e.trigs.length?`<div style="font-size:12px;color:var(--mut);margin-top:3px">${e.trigs.join(' · ')}${e.pressure?' · '+Math.round(e.pressure)+'hPa':''}</div>`:''}${e.note?`<div style="font-size:12px;color:var(--mut);margin-top:2px;font-style:italic">${esc(e.note)}</div>`:''}</div>`}).join('');
+      return `<div class="entry"><div style="display:flex;justify-content:space-between"><b class="mono" style="color:${e.i>=7?'var(--hot)':'var(--acc)'}">${e.i}/10 · ${e.loc}</b><span class="mono" style="font-size:13px;color:var(--dim)">${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})} ${d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</span></div>${e.trigs.length?`<div style="font-size:13px;color:var(--mut);margin-top:3px">${e.trigs.join(' · ')}${e.pressure?' · '+Math.round(e.pressure)+'hPa':''}</div>`:''}${e.note?`<div style="font-size:13px;color:var(--mut);margin-top:2px;font-style:italic">${esc(e.note)}</div>`:''}</div>`}).join('');
     document.getElementById('histlock').classList.toggle('hidden',isPro()||entries.length<=vis.length);
   } else hc.classList.add('hidden');
   document.getElementById('goPro').classList.toggle('hidden',isPro());
