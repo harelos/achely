@@ -3,8 +3,10 @@
 // the label is a fallback, the installed app shows the price Play returns. Old one-time items still grant Pro.
 // The paywall shows a preview of page 1 of the doctor PDF (window.TBG_PAYWALL_PREVIEW, from index.html).
 (function(){'use strict';
-const CFG={"key": "ac_ent", "event": "achely-pro-changed", "app": "Achely", "accent": "#8FA68A", "bg": "#141217", "p1": "#1A171E", "line": "#2B2630", "ink": "#D9D0C3", "mut": "#A0968A", "title": "Achely Pro", "sub": "Free forever: unlimited 5-second logging, your 30-day list and your top trigger.", "benefits": ["<b>Doctor PDF reports</b>: 30, 60 or 90 days, as many as you need", "<b>Full trigger matrix</b>: every trigger in mild, moderate and severe attacks", "<b>Medication response</b>: which med helped, and how fast", "<b>Encrypted backup</b> of your diary + your full history"], "plans": [{"key": "pro_yearly", "name": "Pro Yearly", "price": "$19.99", "per": "/yr", "tag": "Cancel anytime in Google Play", "hero": true}], "grants": {"pro_yearly": "pro", "pro_lifetime": "pro", "doctor_pack": "pro"}};
-// --- shared body v2 (19.12.2026) ---
+const CFG={"key": "ac_ent", "event": "achely-pro-changed", "app": "Achely", "accent": "#8FA68A", "bg": "#141217", "p1": "#1A171E", "line": "#2B2630", "ink": "#D9D0C3", "mut": "#A0968A", "title": "Walk in with 90 days of proof", "sub": "A clear two-page PDF for your next appointment. Logging stays free forever.", "benefits": ["<b>Doctor PDF reports</b>: 30, 60 or 90 days, as many as you need", "<b>Full trigger matrix</b>: every trigger in mild, moderate and severe attacks", "<b>Medication response</b>: which med helped, and how fast", "<b>Encrypted backup</b> of your diary + your full history"], "plans": [{"key": "pro_yearly", "name": "Pro Yearly", "price": "$19.99", "per": "/yr", "tag": "Cancel anytime in Google Play", "hero": true}], "grants": {"pro_yearly": "pro", "pro_lifetime": "pro", "doctor_pack": "pro"}};
+// --- shared body v3 (23.12.2026) ---
+// v3: the sheet says what happens today and on day 7 (every plan sold has a 7-day trial in Play),
+// a purchase is confirmed by the tbg-billing-ack Worker (TBG_CONFIG.ackUrl).
 // v2 fixes: shows only plans Google Play actually sells (getDetails), so a missing
 // lifetime/add-on is never preselected ("Could not start checkout"); Pro follows the
 // active purchases Play reports (a lapsed subscription ends Pro); paywall_viewed event;
@@ -27,7 +29,8 @@ function fmt(a){try{return new Intl.NumberFormat(undefined,{style:'currency',cur
 function ack(sku,token){if(!KIT.ackUrl||!token)return;try{fetch(KIT.ackUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pkg:KIT.pkg,sku,token}),keepalive:true}).catch(()=>{})}catch{}}
 async function buy(key){if(!key){toast('Not available on Google Play yet.');return}if(!ready||typeof window.PaymentRequest!=='function'){toast('Purchases open in the installed app from Google Play.');return}try{track('checkout_started',{sku:key});const req=new PaymentRequest([{supportedMethods:BILLING,data:{sku:key}}],{total:{label:CFG.app,amount:{currency:'USD',value:'0'}}});const resp=await req.show();const token=resp.details&&resp.details.token;await resp.complete('success');ack(key,token);track('purchase_completed',{sku:key});write({pro:CFG.grants[key]==='pro'||ent.pro});closePaywall();toast('Unlocked ✓')}catch(e){if(e&&(e.name==='AbortError'||/cancel/i.test(e.message||'')))return;toast('Could not start checkout.')}}
 async function restore(){if(!ready){toast('Open the installed app to restore.');return}toast('Restoring…');await refreshOwned();toast(ent.pro?'Restored ✓':'No purchases found')}
-function perMonth(p){if(p.per!=='/yr')return '';const n=parseFloat((p.price||'').replace(/[^0-9.]/g,''));if(!n)return '';const sym=(p.price||'').replace(/[0-9.,\s]/g,'')||'$';return 'just '+sym+(n/12).toFixed(2)+'/mo, billed yearly'}
+function zero(p){const m=(p||'').match(/^[^0-9]*/)[0].trim();return m&&m.length<3?m+'0':'free'}
+function perMonth(p){if(p.per!=='/yr')return '';const n=parseFloat((p.price||'').replace(/[^0-9.]/g,''));if(!n)return '';const sym=(p.price||'').replace(/[0-9.,\s]/g,'')||'$';return sym+(n/12).toFixed(2)+' a month, billed yearly'}
 function openPaywall(trigger,copy){if(ent.pro){toast("You're Pro ✓");return}const T=(copy&&copy.title)||CFG.title,SUB=(copy&&copy.sub)||CFG.sub;
 track('paywall_viewed',{trigger:String(trigger||'unknown')});
 let ov=document.getElementById('pwOv');if(!ov){ov=document.createElement('div');ov.id='pwOv';ov.className='pw-ov';document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)closePaywall()})}
@@ -36,17 +39,18 @@ ov.innerHTML='<div class="pw-sheet" role="dialog" aria-modal="true"><button clas
 (typeof window.TBG_PAYWALL_PREVIEW==='function'?(function(){try{return window.TBG_PAYWALL_PREVIEW(trigger)||''}catch(e){return ''}})():'')+
 '<ul class="pw-b">'+CFG.benefits.map(b=>'<li>'+b+'</li>').join('')+'</ul>'+
 '<div class="pw-trust">No account. No ads. Everything stays on your phone.</div>'+
-'<div class="pw-plans" id="pwPlans"></div>'+
+'<div class="pw-plans" id="pwPlans"></div><div id="pwTl"></div>'+
 '<button class="pw-cta" id="pwCta" onclick="Billing._buy()">Continue</button>'+
-'<div class="pw-risk">Unlocks instantly · cancel anytime in Google Play</div>'+
+'<div class="pw-risk">Cancel anytime in Google Play</div>'+
 '<button class="pw-restore" onclick="Billing.restore()">Restore purchases</button></div>';
 ov.classList.add('open');renderPlans()}
 function closePaywall(){const o=document.getElementById('pwOv');if(o)o.classList.remove('open')}
 function renderPlans(){const w=document.getElementById('pwPlans');if(!w)return;const list=plans();
 w.innerHTML=list.map(p=>{const pm=perMonth(p);return '<button class="pw-plan'+(selected===p.key?' sel':'')+(p.hero&&list.length>1?' hero':'')+'" onclick="Billing._sel(\''+p.key+'\')">'+
 (p.hero&&list.length>1?'<span class="pw-flag">Most popular</span>':'')+'<span class="pw-pn">'+p.name+'</span><span class="pw-pp">'+p.price+'<em>'+p.per+'</em></span>'+
-'<span class="pw-pt">'+(p.per==='/yr'?'<b>7-day free trial</b> · ':'')+p.tag+(pm?' · '+pm:'')+'</span></button>'}).join('');
-const c=document.getElementById('pwCta');if(c){const pl=list.find(p=>p.key===selected);c.textContent=!pl?'Not available yet':(pl.per==='/yr'?'Start 7-day free trial':(pl.per===' tip'?'Send ':'Get ')+pl.name+' — '+pl.price);c.disabled=!pl}}
+'<span class="pw-pt">'+(p.per==='/yr'?'<b>7 days free</b>'+(pm?', then '+pm:''):p.tag)+'</span></button>'}).join('');
+const tl=document.getElementById('pwTl');if(tl){const y=list.find(p=>p.key===selected&&p.per==='/yr');tl.innerHTML=y?'<ol class="pw-tl"><li><b>Today: '+zero(y.price)+'</b><span>Everything in Pro opens right away</span></li><li><b>Day 7: '+y.price+' for the year</b><span>Cancel before then and you pay nothing</span></li></ol>':''}
+const c=document.getElementById('pwCta');if(c){const pl=list.find(p=>p.key===selected);c.textContent=!pl?'Not available yet':(pl.per==='/yr'?'Try 7 days free':(pl.per===' tip'?'Send ':'Get ')+pl.name+' — '+pl.price);c.disabled=!pl}}
 const css='.pw-ov{position:fixed;inset:0;z-index:400;background:rgba(5,4,3,.74);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}'+
 '.pw-ov.open{opacity:1;pointer-events:auto}'+
 '.pw-sheet{width:100%;max-width:440px;max-height:94%;overflow-y:auto;background:'+CFG.bg+';border-top:1px solid '+CFG.accent+'59;border-radius:20px 20px 0 0;padding:24px 20px calc(22px + env(safe-area-inset-bottom));position:relative;font-family:inherit;color:'+CFG.ink+';transform:translateY(16px);transition:transform .22s}'+
@@ -67,6 +71,7 @@ const css='.pw-ov{position:fixed;inset:0;z-index:400;background:rgba(5,4,3,.74);
 '.pw-pt{flex-basis:100%;font-size:13px;color:'+CFG.mut+'}'+
 '.pw-cta{width:100%;min-height:52px;padding:16px;border:none;border-radius:13px;background:'+CFG.accent+';color:'+CFG.bg+';font-family:inherit;font-weight:800;font-size:16px;cursor:pointer}'+
 '.pw-cta:disabled{opacity:.5}'+
+'.pw-tl{list-style:none;margin:0 0 14px;padding:0 4px;position:relative}.pw-tl li{position:relative;padding:0 0 12px 24px;font-size:14px;line-height:1.4}.pw-tl li:last-child{padding-bottom:0}.pw-tl li::before{content:"";position:absolute;left:3px;top:5px;width:9px;height:9px;border-radius:50%;background:'+CFG.accent+'}.pw-tl li:last-child::before{background:transparent;border:2px solid '+CFG.accent+';width:7px;height:7px}.pw-tl li:first-child::after{content:"";position:absolute;left:7px;top:16px;bottom:-4px;width:1.5px;background:'+CFG.accent+'66}.pw-tl b{display:block;font-weight:700}.pw-tl span{color:'+CFG.mut+';font-size:13px}'+
 '.pw-risk{font-size:13px;color:'+CFG.mut+';text-align:center;margin-top:9px}'+
 '.pw-pv{display:flex;gap:14px;align-items:center;margin:14px 0 2px;padding:12px;border:1px solid '+CFG.line+';border-radius:14px;background:'+CFG.p1+'}'+
 '.pw-pv img{width:96px;height:auto;flex:none;border-radius:4px;box-shadow:0 8px 20px -10px rgba(0,0,0,.9)}'+

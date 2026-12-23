@@ -1,12 +1,12 @@
-// Achely service worker v3 (19.12.2026, Achely 3.0: report.js added, new cache name so every install updates).
-// - Its own cache name (achely-v3): several TBG apps share one origin (harelos.github.io),
+// Achely service worker v4 (23.12.2026, clearer trial, purchase confirmation).
+// - Its own cache name (achely-v4): several TBG apps share one origin (harelos.github.io),
 //   so this worker never touches another app's cache.
 // - Network first for this app's own files, the cached copy only when offline: an update
 //   reaches existing installs on the next open (the v1 worker served its first copy forever).
 // - On activate: deletes this app's older caches, removes this app's files from the legacy
 //   shared cache (ac-v1), then takes control of open pages (clients.claim).
 // - Never touches localStorage: saved data is not in caches.
-const NAME = 'achely-v3';
+const NAME = 'achely-v4';
 const PREFIX = 'achely-';
 const LEGACY = ["ac-v1"];
 const SCOPE = new URL(self.registration.scope).pathname;
